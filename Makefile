@@ -25,8 +25,8 @@ CLIENT = 	src/client/client_main.c	\
 			src/client/client_utils.c	\
 
 TEST_SRC	=	tests/tests_myftp.c		\
-				# tests/tests_server.c	\
-				# tests/tests_client.c	\
+				tests/tests_server.c	\
+				tests/tests_client.c	\
 
 OBJ		+=	$(SRC:.c=.o)		\
 			$(SERVER:.c=.o)		\
@@ -51,19 +51,19 @@ clean:
 fclean: clean
 	rm -f $(NAME)
 	rm -f $(TEST_NAME)
+	rm -rf $(COV_DIR)
 
 re: fclean all clean
 
 tests_run:
-	@make clean
+	make clean
 	cc -o $(TEST_NAME) $(SRC) $(TEST_SRC) -Wall -Wextra --coverage -lcriterion
 	./$(TEST_NAME)
 
-
 gcovr: tests_run
-	@rm -rf $(COV_DIR)/coverage.*
-	@@mkdir -p $(COV_DIR)
-	@@gcovr --exclude tests/ --sort-uncovered --print-summary --html --html-details -o $(COV_DIR)/coverage.html
-	@@make clean
+	rm -rf $(COV_DIR)/coverage.*
+	mkdir -p $(COV_DIR)
+	gcovr --exclude tests/ --sort-uncovered --print-summary --html --html-details -o $(COV_DIR)/coverage.html
+	make clean
 
 .PHONY: all clean fclean re
