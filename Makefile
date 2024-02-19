@@ -11,6 +11,7 @@ TEST_NAME	=	unit_tests
 SRC		+=	src/main.c							\
 			src/print_help.c 					\
 			src/my_ftp.c						\
+			src/check_arguments.c				\
 
 SERVER = 	src/server/server_main.c				\
 			src/server/init_server_socket.c			\
@@ -57,7 +58,7 @@ re: fclean all clean
 
 tests_run:
 	make clean
-	cc -o $(TEST_NAME) $(SRC) $(TEST_SRC) -Wall -Wextra --coverage -lcriterion
+	cc -o $(TEST_NAME) $(SRC) $(TEST_SRC) -Wall -Wextra --coverage -lcriterion -I./include
 	./$(TEST_NAME)
 
 gcovr: tests_run
