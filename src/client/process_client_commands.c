@@ -7,9 +7,9 @@
 
 #include "../../include/myftp.h"
 
-bool (*command_handlers[])(ftp_client_info*, const char*) = {
+bool (*command_handlers[])(ftp_client_info*, char *) = {
     handle_user_command,
-    handle_pass_command,
+    handle_pass_command
     // handle_cwd_command,
     // handle_cdup_command,
     // handle_quit_command,
@@ -18,8 +18,8 @@ bool (*command_handlers[])(ftp_client_info*, const char*) = {
     // handle_pasv_command,
     // handle_port_command,
     // handle_help_command,
-    handle_retr_command,
-    handle_stor_command,
+    // handle_retr_command,
+    // handle_stor_command,
     // handle_list_command
 };
 
@@ -41,6 +41,7 @@ const char *command_names[] = {
 
 bool process_client_commands(ftp_client_info* client_info)
 {
+    printf("Process client commands\n");
     char buffer[1024] = {0};
     int valread = read(client_info->control_socket_fd, buffer, 1024);
     if (valread == 0) {
@@ -57,10 +58,11 @@ bool process_client_commands(ftp_client_info* client_info)
         printf("Invalid command\n");
         return true;
     }
-
-    for (size_t i = 0; i < sizeof(command_names) / sizeof(command_names[0]); ++i) {
+    for (size_t i = 0; i < sizeof(command_names) / sizeof(char*); i++) {
+        printf("Check command: %s\n", command_names[i]);
         if (strcmp(command, command_names[i]) == 0) {
-            return command_handlers[i](client_info, buffer);
+            printf("Command found\n");
+            return command_handlers[i](client_info, strtok(NULL, "\r\n"));
         }
     }
     printf("Invalid command\n");
