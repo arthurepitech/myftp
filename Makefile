@@ -12,18 +12,18 @@ SRC		+=	src/main.c							\
 			src/print_help.c 					\
 			src/my_ftp.c						\
 			src/check_arguments.c				\
+			src/init_ftp_client_info.c 			\
 
-SERVER = 	src/server/server_main.c				\
+SERVER = 	src/server/accept_connections.c			\
+			src/server/bind_server_socket.c			\
+			src/server/filesystem_operations.c		\
+			src/server/handle_authentication.c	\
+			src/server/handle_data_transfer.c		\
+			src/server/handle_passive_active_mode.c	\
 			src/server/init_server_socket.c			\
-			src/server/run_server_loop.c			\
-			src/server/manage_client_sockets.c		\
-			src/server/process_client_commands.c	\
-			src/server/accept_new_connections.c		\
+			src/server/listen_on_socket.c			\
 
-CLIENT = 	src/client/client_main.c	\
-			src/client/client_read.c	\
-			src/client/client_connect.c	\
-			src/client/client_utils.c	\
+CLIENT = 	src/client/process_client_commands.c 	\
 
 TEST_SRC	=	tests/tests_myftp.c		\
 				tests/tests_server.c	\
