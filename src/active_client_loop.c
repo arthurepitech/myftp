@@ -11,10 +11,6 @@ void active_client_loop(ftp_client_info *client_info)
 {
     bool client_active = true;
     while (client_active) {
-        write(1, "Waiting for client commands...\n", 32);
-        write(1, "client connected :", 16);
-        write(1, client_info->username, strlen(client_info->username));
-        write(1, "\n", 1);
         fd_set read_fds;
         FD_ZERO(&read_fds);
         FD_SET(client_info->control_socket_fd, &read_fds);

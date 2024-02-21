@@ -11,7 +11,6 @@ void my_ftp(char *port, char *path) {
     listen_on_socket(server_fd);
 
     while (1) {
-        write(1, "Waiting for connections...\n", 28);
         int client_fd = accept_connections(server_fd);
         if (client_fd < 0)
             continue;
