@@ -51,6 +51,7 @@ void listen_on_socket(int server_fd);
 int accept_connections(int server_fd);
 void bind_server_socket(int server_fd, int port);
 
+void active_client_loop(ftp_client_info *client_info);
 
 bool process_client_commands(ftp_client_info* client_info);
 

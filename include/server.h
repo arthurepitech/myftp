@@ -7,3 +7,4 @@
 
 #pragma once
 
+int init_server_socket(int port);

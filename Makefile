@@ -8,16 +8,17 @@
 NAME	=	myftp
 TEST_NAME	=	unit_tests
 
-SRC		+=	src/main.c							\
-			src/print_help.c 					\
-			src/my_ftp.c						\
-			src/check_arguments.c				\
-			src/init_ftp_client_info.c 			\
+SRC		+=	src/main.c								\
+			src/print_help.c 						\
+			src/my_ftp.c							\
+			src/check_arguments.c					\
+			src/init_ftp_client_info.c 				\
+			src/active_client_loop.c 				\
 
 SERVER = 	src/server/accept_connections.c			\
 			src/server/bind_server_socket.c			\
 			src/server/filesystem_operations.c		\
-			src/server/handle_authentication.c	\
+			src/server/handle_authentication.c		\
 			src/server/handle_data_transfer.c		\
 			src/server/handle_passive_active_mode.c	\
 			src/server/init_server_socket.c			\
