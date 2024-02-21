@@ -21,6 +21,9 @@
 #define PORT int
 #define MAX_CLIENTS 1000
 
+#define ACTIVE 0
+#define PASSIVE 1
+
 #include "server.h"
 #include "client.h"
 
@@ -35,9 +38,16 @@ typedef struct ftp_client_info {
     struct sockaddr_in data_addr;
     int data_connection_active;
     int transfer_mode;
+    bool is_passive;
 } ftp_client_info;
 
-ftp_client_info* init_ftp_client_info(int control_socket_fd, const char* root_path);
+typedef struct server_state {
+    ftp_client_info *clients[MAX_CLIENTS];
+    int max_fd;
+    int server_fd;
+    int connection_count;
+    fd_set master_fds;
+} server_state;
 
 int main(int ac, char **av);
 int print_help(int ac, char **av);
@@ -46,31 +56,32 @@ void my_ftp(char *port, char *path);
 bool validate_path(const char *path);
 bool isNumber(const char *str);
 
-int init_server_socket(int port);
-void listen_on_socket(int server_fd);
-int accept_connections(int server_fd);
-void bind_server_socket(int server_fd, int port);
-
-void active_client_loop(ftp_client_info *client_info);
-
+// SOCKET CLIENT FUNCTIONS
+ftp_client_info *init_ftp_client_info(int control_socket_fd, const char* root_path);
 bool process_client_commands(ftp_client_info* client_info);
-
-bool handle_data_transfer(ftp_client_info* client_info);
 
 bool handle_user_command(ftp_client_info* client_info, char *command);
 bool handle_pass_command(ftp_client_info* client_info, char *command);
+// bool handle_cwd_command(ftp_client_info* client_info, char *command);
+// bool handle_cdup_command(ftp_client_info* client_info, char *command);
+// bool handle_quit_command(ftp_client_info* client_info, char *command);
+// bool handle_dele_command(ftp_client_info* client_info, char *command);
+// bool handle_pwd_command(ftp_client_info* client_info, char *command);
+// bool handle_pasv_command(ftp_client_info* client_info, char *command);
+// bool handle_port_command(ftp_client_info* client_info, char *command);
+// bool handle_help_command(ftp_client_info* client_info, char *command);
+// bool handle_list_command(ftp_client_info* client_info, char *command);
+// bool handle_retr_command(ftp_client_info* client_info, char *command);
+// bool handle_stor_command(ftp_client_info* client_info, char *command);
 
-bool handle_cwd_command(ftp_client_info* client_info, char *command);
-bool handle_cdup_command(ftp_client_info* client_info, char *command);
-bool handle_quit_command(ftp_client_info* client_info, char *command);
-bool handle_dele_command(ftp_client_info* client_info, char *command);
-bool handle_pwd_command(ftp_client_info* client_info, char *command);
-bool handle_pasv_command(ftp_client_info* client_info, char *command);
-bool handle_port_command(ftp_client_info* client_info, char *command);
-bool handle_help_command(ftp_client_info* client_info, char *command);
-bool handle_list_command(ftp_client_info* client_info, char *command);
-
-bool handle_retr_command(ftp_client_info* client_info, char *command);
-bool handle_stor_command(ftp_client_info* client_info, char *command);
+void close_client_connection(ftp_client_info *client_info, server_state *state);
 
 
+// SOCKET SERVER FUNCTIONS
+int init_server_socket(int port);
+server_state *init_server_state(char *port);
+
+void accept_new_connections(server_state *state, char *path);
+void handle_existing_connections(server_state *state, fd_set *read_fds);
+
+void close_server(server_state *state);

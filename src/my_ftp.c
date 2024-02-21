@@ -6,27 +6,37 @@
 */
 
 #include "../include/myftp.h"
-void my_ftp(char *port, char *path) {
-    int server_fd = init_server_socket(atoi(port));
-    listen_on_socket(server_fd);
 
-    while (1) {
-        int client_fd = accept_connections(server_fd);
-        if (client_fd < 0)
-            continue;
-        
-        ftp_client_info* client_info = init_ftp_client_info(client_fd, path);
-        if (client_info == NULL) {
-            close(client_fd);
-            continue;
+#include "../include/myftp.h"
+
+void my_ftp(char *port, char *path)
+{
+    server_state *server = init_server_state(port);
+    printf("Server started on port %s\n", port);
+
+    while (true) {
+        printf("Waiting for connections...\n");
+        fd_set read_fds = server->master_fds; // Préparez une copie de master_fds pour select()
+
+        printf("Waiting for activity\n");
+        // Attendre les activités sur les sockets
+        printf("Max fd: %d\n", server->max_fd);
+        printf("Server fd: %d\n", server->server_fd);
+        if (select(server->max_fd + 1, &read_fds, NULL, NULL, NULL) == -1) {
+            perror("select");
+            exit(84);
         }
 
-        active_client_loop(client_info);
+        printf("Max fd: %d\n", server->max_fd);
+        printf("Server fd: %d\n", server->server_fd);
+        printf("Activity detected\n");
+        // Vérifier les nouvelles connexions sur le socket serveur
+        if (FD_ISSET(server->server_fd, &read_fds)) {
+            accept_new_connections(server, path);
+        }
 
-        close(client_info->control_socket_fd);
-        if (client_info->data_socket_fd > 0)
-            close(client_info->data_socket_fd);
-        free(client_info);
+        // Gérer les activités sur les sockets des clients existants
+        handle_existing_connections(server, &read_fds);
     }
-    close(server_fd);
+    close_server(server);
 }
