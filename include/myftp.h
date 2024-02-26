@@ -7,27 +7,26 @@
 
 #pragma once
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <sys/select.h>
-#include <stdbool.h>
-#include <sys/stat.h>
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include <sys/socket.h>
+    #include <netinet/in.h>
+    #include <unistd.h>
+    #include <arpa/inet.h>
+    #include <sys/select.h>
+    #include <stdbool.h>
+    #include <sys/stat.h>
 
-#define PORT int
-#define MAX_CLIENTS 1000
+    #define MAX_CLIENTS 1000
+    #define MAX_PATH_LENGTH 4096
 
-#define ACTIVE 0
-#define PASSIVE 1
+    #define ACTIVE 0
+    #define PASSIVE 1
 
-#include "server.h"
-#include "client.h"
+    #define CLIENT(i) (server->clients[i])
+    #define CLIENT_FD (client_info->control_socket_fd)
 
-#define MAX_PATH_LENGTH 4096
 
 typedef struct ftp_client_info {
     int control_socket_fd;
@@ -57,7 +56,7 @@ bool validate_path(const char *path);
 bool isNumber(const char *str);
 
 // SOCKET CLIENT FUNCTIONS
-ftp_client_info *init_ftp_client_info(int control_socket_fd, const char* root_path);
+ftp_client_info *init_ftp_client_info(int control_socket_fd, char* path);
 bool process_client_commands(ftp_client_info* client_info);
 
 bool handle_user_command(ftp_client_info* client_info, char *command);
@@ -73,7 +72,6 @@ bool handle_pass_command(ftp_client_info* client_info, char *command);
 // bool handle_list_command(ftp_client_info* client_info, char *command);
 // bool handle_retr_command(ftp_client_info* client_info, char *command);
 // bool handle_stor_command(ftp_client_info* client_info, char *command);
-
 void close_client_connection(ftp_client_info *client_info, server_state *state);
 
 
@@ -82,6 +80,6 @@ int init_server_socket(int port);
 server_state *init_server_state(char *port);
 
 void accept_new_connections(server_state *state, char *path);
-void handle_existing_connections(server_state *state, fd_set *read_fds);
+void handle_existing_connections(server_state *server);
 
 void close_server(server_state *state);

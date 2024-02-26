@@ -34,11 +34,14 @@ OBJ		+=	$(SRC:.c=.o)		\
 			$(CLIENT:.c=.o)		\
 
 COV_DIR		=	tests/gcovr
+TEST_FLAGS	=	 -Wall -Wextra --coverage -lcriterion -I./include
+GCOVR_FLAGS	=	--exclude tests/ --sort-uncovered --print-summary
 
 all: 	$(NAME)
 
 $(NAME): $(OBJ)
 	cc -o $(NAME) $(OBJ) -I./include
+
 %.o: %.c
 	cc -g3 -W -Wall -Wextra -o $@ -c $<
 
@@ -57,13 +60,13 @@ re: fclean all clean
 
 tests_run:
 	make clean
-	cc -o $(TEST_NAME) $(SRC) $(TEST_SRC) -Wall -Wextra --coverage -lcriterion -I./include
+	cc -o $(TEST_NAME) $(SRC) $(TEST_SRC) $(TEST_FLAGS)
 	./$(TEST_NAME)
 
 gcovr: tests_run
 	rm -rf $(COV_DIR)/coverage.*
 	mkdir -p $(COV_DIR)
-	gcovr --exclude tests/ --sort-uncovered --print-summary --html --html-details -o $(COV_DIR)/coverage.html
+	gcovr $(GCOVR_FLAGS) --html --html-details -o $(COV_DIR)/coverage.html
 	make clean
 
 .PHONY: all clean fclean re

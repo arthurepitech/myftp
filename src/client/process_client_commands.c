@@ -41,30 +41,24 @@ const char *command_names[] = {
 
 bool process_client_commands(ftp_client_info* client_info)
 {
-    printf("Process client commands\n");
     char buffer[1024] = {0};
-    int valread = read(client_info->control_socket_fd, buffer, 1024);
-    if (valread == 0) {
-        printf("Client disconnected\n");
+    int valread = read(CLIENT_FD, buffer, 1024);
+    char* command = strtok(buffer, " \r\n");
+
+    if (valread == 0)
         return false;
-    }
     if (valread < 0) {
         perror("Failed to read from client");
         return false;
     }
-    printf("Received: %s", buffer);
-    char* command = strtok(buffer, " \r\n");
     if (command == NULL) {
-        printf("Invalid command\n");
-        return true;
+        write(CLIENT_FD, "500 Invalid command\r\n", 21);
+        return false;
     }
     for (size_t i = 0; i < sizeof(command_names) / sizeof(char*); i++) {
-        printf("Check command: %s\n", command_names[i]);
-        if (strcmp(command, command_names[i]) == 0) {
-            printf("Command found\n");
+        if (strcmp(command, command_names[i]) == 0)
             return command_handlers[i](client_info, strtok(NULL, "\r\n"));
-        }
     }
-    printf("Invalid command\n");
+    write(CLIENT_FD, "500 Invalid command\r\n", 21);
     return true;
 }
