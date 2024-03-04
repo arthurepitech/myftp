@@ -15,8 +15,6 @@ SRC		+=	src/main.c								\
 
 SERVER = 	src/server/init_server_state.c			\
 			src/server/accept_new_connections.c		\
-			src/server/handle_authentication.c		\
-			src/server/handle_passive_active_mode.c	\
 			src/server/init_server_socket.c			\
 			src/server/handle_existing_connections.c\
 			src/server/close_server.c				\
@@ -24,6 +22,10 @@ SERVER = 	src/server/init_server_state.c			\
 CLIENT = 	src/client/init_ftp_client_info.c 		\
 			src/client/process_client_commands.c 	\
 			src/client/close_client_connection.c	\
+			src/client/handle_authentication.c		\
+			src/client/handle_cwd_command.c			\
+			src/client/handle_quit_command.c		\
+			# src/client/handle_passive_active_mode.c
 
 TEST_SRC	=	tests/tests_myftp.c		\
 				tests/tests_server.c	\
