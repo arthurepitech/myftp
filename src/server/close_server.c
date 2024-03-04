@@ -7,12 +7,12 @@
 
 #include "../../include/myftp.h"
 
-void close_server(server_state *state)
+void close_server(server_state *server)
 {
     for (int i = 0; i < MAX_CLIENTS; i++) {
-        if (state->clients[i] != NULL)
-            close_client_connection(state->clients[i], state);
+        if (server->clients[i] != NULL)
+            close_client_connection(server->clients[i], server);
     }
-    close(state->max_fd);
-    free(state);
+    close(server->max_fd);
+    free(server);
 }

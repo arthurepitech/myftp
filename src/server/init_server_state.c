@@ -9,22 +9,22 @@
 
 server_state *init_server_state(char *port)
 {
-    server_state *state = malloc(sizeof(server_state));
+    server_state *server = malloc(sizeof(server_state));
 
-    if (!state) {
+    if (!server) {
         perror("Failed to allocate server_state");
         exit(EXIT_FAILURE);
     }
-    state->server_fd = init_server_socket(atoi(port));
-    if (listen(state->server_fd, MAX_CLIENTS) < 0) {
+    server->server_fd = init_server_socket(atoi(port));
+    if (listen(server->server_fd, MAX_CLIENTS) < 0) {
         perror("Failed to listen on socket");
         exit(84);
     }
-    FD_ZERO(&state->master_fds);
-    FD_SET(state->server_fd, &state->master_fds);
-    state->max_fd = state->server_fd;
+    FD_ZERO(&server->master_fds);
+    FD_SET(server->server_fd, &server->master_fds);
+    server->max_fd = server->server_fd;
     for (int i = 0; i < MAX_CLIENTS; i++)
-        state->clients[i] = NULL;
-    state->connection_count = 0;
-    return state;
+        server->clients[i] = NULL;
+    server->connection_count = 0;
+    return server;
 }
