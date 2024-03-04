@@ -27,13 +27,15 @@ void accept_new_connections(server_state *server, char *path)
     struct sockaddr_in client_addr;
     socklen_t addrlen = sizeof(client_addr);
     int new_client_fd =
-        accept(server->max_fd,(struct sockaddr *)&client_addr, &addrlen);
+        accept(server->max_fd, (struct sockaddr *)&client_addr, &addrlen);
 
     if (new_client_fd == -1) {
         perror("accept");
         return;
     }
-    if (!add_client(server, new_client_fd, path)) {
+    if (add_client(server, new_client_fd, path)) {
+        dprintf(new_client_fd, "220 Service ready for new user.\r\n");
+    } else {
         printf("Server full: Closing new connection\n");
         close(new_client_fd);
     }
