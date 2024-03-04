@@ -30,16 +30,18 @@
     #define SERVER_FD (server->server_fd)
 
 typedef struct ftp_client_info {
+    int client_index;
     int control_socket_fd;
     int data_socket_fd;
+    bool have_username;
     bool is_authenticated;
+    bool is_connected;
     char *current_directory;
     char *username;
     struct sockaddr_in data_addr;
     int data_connection_active;
     int transfer_mode;
     bool is_passive;
-    bool is_connected;
     int server_fd;
 } ftp_client_info;
 
@@ -59,7 +61,7 @@ bool validate_path(const char *path);
 bool is_number(const char *str);
 
 // SOCKET CLIENT FUNCTIONS
-ftp_client_info *init_ftp_client_info(int control_socket_fd, char *path);
+ftp_client_info *init_ftp_client_info(int control_socket_fd, char *path, int i);
 bool process_client_commands(ftp_client_info *client_info);
 
 bool handle_user_command(ftp_client_info *client_info, char *command);

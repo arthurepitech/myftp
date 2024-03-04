@@ -12,6 +12,7 @@ void close_client_connection(ftp_client_info *client_info
 {
     FD_CLR(CLIENT_FD, &server->master_fds);
     close(CLIENT_FD);
+    server->clients[client_info->client_index] = NULL;
     if (client_info->data_socket_fd > 0) {
         FD_CLR(client_info->data_socket_fd, &server->master_fds);
         close(client_info->data_socket_fd);

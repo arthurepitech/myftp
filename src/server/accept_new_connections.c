@@ -11,7 +11,7 @@ bool add_client(server_state *server, int new_client_fd, char *path)
 {
     for (int i = 0; i < MAX_CLIENTS; i++) {
         if (CLIENT(i) == NULL || CLIENT(i)->control_socket_fd == 0) {
-            CLIENT(i) = init_ftp_client_info(new_client_fd, path);
+            CLIENT(i) = init_ftp_client_info(new_client_fd, path, i);
             FD_SET(CLIENT(i)->control_socket_fd, &server->master_fds);
             server->max_fd = (CLIENT(i)->control_socket_fd > server->max_fd)
                 ? CLIENT(i)->control_socket_fd : server->max_fd;

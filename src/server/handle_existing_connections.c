@@ -15,7 +15,7 @@ void handle_existing_connections(server_state *server)
         fd = CLIENT(i)->control_socket_fd;
         if (fd > 0 && FD_ISSET(fd, &server->master_fds))
             process_client_commands(CLIENT(i));
-        if (CLIENT(i)->is_connected == false)
+        if (CLIENT(i)->is_connected == false && fd > 0)
             close_client_connection(CLIENT(i), server);
     }
 }

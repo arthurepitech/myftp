@@ -62,7 +62,7 @@ bool process_client_commands(ftp_client_info* client_info)
         return false;
     for (size_t i = 0; i < sizeof(command_names) / sizeof(char *); i++) {
         if (strcmp(command, command_names[i]) == 0) {
-            dprintf(CLIENT_SFD, "200 Command okay.\r\n");
+            dprintf(CLIENT_FD, "200 Command okay.\r\n");
             return command_handlers[i](client_info, strtok(NULL, "\r\n"));
         }
     }
