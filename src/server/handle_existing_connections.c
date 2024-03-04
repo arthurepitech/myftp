@@ -10,9 +10,12 @@
 void handle_existing_connections(server_state *server)
 {
     int fd = 0;
+
     for (int i = 0; i < server->connection_count; i++) {
         fd = CLIENT(i)->control_socket_fd;
         if (fd > 0 && FD_ISSET(fd, &server->master_fds))
             process_client_commands(CLIENT(i));
+        if (CLIENT(i)->is_connected == false)
+            close_client_connection(CLIENT(i), server);
     }
 }
