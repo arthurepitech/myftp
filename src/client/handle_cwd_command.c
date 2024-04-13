@@ -26,6 +26,7 @@ bool handle_cwd_command(ftp_client_t *client, char *path)
     } else if (client->state == AUTHENTICATED && is_valid_path(path)) {
         send_response(client->control_socket_fd,
             250, "Directory successfully changed.");
+        client->current_path = strdup(path);
     } else {
         send_response(client->control_socket_fd,
             550, "Failed to change directory.");

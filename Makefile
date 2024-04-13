@@ -25,8 +25,12 @@ SERVER = 	src/server/init_server_state.c			\
 CLIENT = 	src/client/process_client_commands.c 	\
 			src/client/close_client_connection.c	\
 			src/client/handle_authentication.c		\
-			src/client/handle_cwd_command.c			\
 			src/client/handle_quit_command.c		\
+			src/client/handle_cwd_command.c			\
+			src/client/handle_cdup_command.c		\
+			src/client/handle_pwd_command.c			\
+			src/client/handle_help_command.c		\
+			src/client/handle_noop_command.c		\
 			# src/client/handle_passive_active_mode.c
 
 TEST_SRC	=	tests/tests_myftp.c		\

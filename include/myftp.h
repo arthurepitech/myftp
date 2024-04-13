@@ -43,6 +43,7 @@ typedef struct ftp_client_s {
     int index;
     int control_socket_fd;
     char *current_path;
+    char *root_path;
     client_state_t state;
     char *username;
     data_connection_t data_conn;
@@ -87,3 +88,7 @@ bool handle_user_command(ftp_client_t *client, char *argument);
 bool handle_pass_command(ftp_client_t *client, char *argument);
 bool handle_quit_command(ftp_client_t *client, char *argument);
 bool handle_cwd_command(ftp_client_t *client, char *argument);
+bool handle_cdup_command(ftp_client_t *client, char *argument);
+bool handle_pwd_command(ftp_client_t *client, char *argument);
+bool handle_help_command(ftp_client_t *client, char *argument);
+bool handle_noop_command(ftp_client_t *client, char *argument);

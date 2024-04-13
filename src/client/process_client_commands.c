@@ -12,6 +12,10 @@ command_handler_t cmd[] = {
     {"PASS", false, handle_pass_command},
     {"QUIT", false, handle_quit_command},
     {"CWD", true, handle_cwd_command},
+    {"CDUP", true, handle_cdup_command},
+    {"PWD", true, handle_pwd_command},
+    {"HELP", false, handle_help_command},
+    {"NOOP", false, handle_noop_command},
     {NULL, false, NULL}
 };
 

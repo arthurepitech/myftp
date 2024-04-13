@@ -17,6 +17,7 @@ void init_empty_slot(server_state_t *server, int new_socket, int i)
     }
     server->clients[i]->control_socket_fd = new_socket;
     server->clients[i]->current_path = strdup(server->base_path);
+    server->clients[i]->root_path = strdup(server->base_path);
     server->clients[i]->state = NOT_CONNECTED;
     server->clients[i]->is_connected = true;
     server->clients[i]->data_conn.socket_fd = -1;
