@@ -11,28 +11,24 @@ bool is_valid_path(char *path)
 {
     struct stat sb;
 
+    if (path == NULL)
+        return false;
     if (stat(path, &sb) == 0 && S_ISDIR(sb.st_mode))
         return true;
     return false;
 }
 
-bool handle_cwd_command(ftp_client_info *client_info, char *command)
+bool handle_cwd_command(ftp_client_t *client, char *path)
 {
-    char *new_path = command;
-
-    if (command == NULL) {
-        dprintf(CLIENT_FD, "550 Failed to change directory.\n");
-        return false;
+    if (client->state != AUTHENTICATED) {
+        send_response(client->control_socket_fd,
+            530, "Please login with USER and PASS.");
+    } else if (client->state == AUTHENTICATED && is_valid_path(path)) {
+        send_response(client->control_socket_fd,
+            250, "Directory successfully changed.");
+    } else {
+        send_response(client->control_socket_fd,
+            550, "Failed to change directory.");
     }
-    if (!client_info->is_authenticated) {
-        dprintf(CLIENT_FD, "530 Please login with USER and PASS.\r\n");
-        return false;
-    }
-    if (is_valid_path(new_path)) {
-        client_info->current_directory = strdup(new_path);
-        dprintf(CLIENT_FD, "250 Directory successfully changed.\n");
-        return true;
-    }
-    dprintf(CLIENT_FD, "550 Failed to change directory.\n");
-    return false;
+    return true;
 }

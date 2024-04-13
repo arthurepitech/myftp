@@ -7,9 +7,9 @@
 
 #include "../../include/myftp.h"
 
-server_state *init_server_state(char *port)
+server_state_t *init_server_state(char *port, char *path)
 {
-    server_state *server = malloc(sizeof(server_state));
+    server_state_t *server = malloc(sizeof(server_state_t));
 
     if (!server) {
         perror("Failed to allocate server_state");
@@ -26,5 +26,6 @@ server_state *init_server_state(char *port)
     for (int i = 0; i < MAX_CLIENTS; i++)
         server->clients[i] = NULL;
     server->connection_count = 0;
+    server->base_path = path;
     return server;
 }

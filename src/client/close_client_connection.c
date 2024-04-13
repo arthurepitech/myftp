@@ -7,21 +7,44 @@
 
 #include "../../include/myftp.h"
 
-void close_client_connection(ftp_client_info *client_info
-    , server_state *server)
+void close_client_info(ftp_client_t *client, server_state_t *server)
 {
-    FD_CLR(CLIENT_FD, &server->master_fds);
-    close(CLIENT_FD);
-    server->clients[client_info->client_index] = NULL;
-    if (client_info->data_socket_fd > 0) {
-        FD_CLR(client_info->data_socket_fd, &server->master_fds);
-        close(client_info->data_socket_fd);
-        client_info->data_socket_fd = -1;
+    if (client->control_socket_fd >= 0) {
+        close(client->control_socket_fd);
+        FD_CLR(client->control_socket_fd, &server->master_fds);
+        client->control_socket_fd = -1;
     }
-    if (client_info->username != NULL) {
-        free(client_info->username);
-        client_info->username = NULL;
+    if (client->data_conn.is_active && client->data_conn.socket_fd >= 0) {
+        close(client->data_conn.socket_fd);
+        client->data_conn.is_active = false;
+        client->data_conn.socket_fd = -1;
     }
+    if (client->username != NULL) {
+        free(client->username);
+        client->username = NULL;
+    }
+    if (client->current_path != NULL) {
+        free(client->current_path);
+        client->current_path = NULL;
+    }
+}
+
+void close_client_connection(ftp_client_t *client, server_state_t *server)
+{
+    int clientIndex = client->index;
+    int new_max_fd = server->server_fd;
+
+    if (client == NULL)
+        return;
+    close_client_info(client, server);
+    free(client);
+    server->clients[clientIndex] = NULL;
     server->connection_count--;
-    free(client_info);
+    for (int i = 0; i < MAX_CLIENTS; i++) {
+        if (server->clients[i] != NULL
+            && server->clients[i]->control_socket_fd > new_max_fd) {
+            new_max_fd = server->clients[i]->control_socket_fd;
+        }
+    }
+    server->max_fd = new_max_fd;
 }

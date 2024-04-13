@@ -7,23 +7,20 @@
 
 #include "../include/myftp.h"
 
-
-
 void my_ftp(char *port, char *path)
 {
-    server_state *server = init_server_state(port);
+    server_state_t *server = init_server_state(port, path);
     fd_set read_fds;
 
     while (true) {
-        read_fds = server->master_fds;
+        update_fd_set(server, &read_fds);
         if (select(server->max_fd + 1, &read_fds, NULL, NULL, NULL) == -1) {
             perror("select");
             exit(84);
         }
         if (FD_ISSET(server->server_fd, &read_fds))
-            accept_new_connections(server, path);
-        handle_existing_connections(server);
-        
+            accept_new_connections(server);
+        handle_existing_connections(server, &read_fds);
     }
     close_server(server);
 }

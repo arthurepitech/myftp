@@ -7,30 +7,38 @@
 
 #include "../../include/myftp.h"
 
-bool handle_user_command(ftp_client_info *client_info, char *command)
+bool handle_user_command(ftp_client_t *client, char *username)
 {
-    if (command == NULL) {
-        dprintf(CLIENT_FD, "530 Login incorrect.\r\n");
-        return false;
+    if (username != NULL && strcmp(username, "Anonymous") == 0) {
+        client->state = CONNECTED;
+        send_response(client->control_socket_fd,
+            331, "User name okay, need password.");
+        client->username = strdup(username);
+    } else {
+        send_response(client->control_socket_fd,
+            332, "Need account for login.");
     }
-    client_info->username = strdup(command);
-    client_info->have_username = true;
-    dprintf(CLIENT_FD, "331 User name okay, need password.\r\n");
     return true;
 }
 
-bool handle_pass_command(ftp_client_info *client_info, char *command)
+bool handle_pass_command(ftp_client_t *client, char *password)
 {
-    if (!client_info->is_authenticated) {
-        dprintf(CLIENT_FD, "503 Login with USER first.\r\n");
+    if (client->username == NULL) {
+        send_response(client->control_socket_fd,
+            530, "Not logged in.");
         return false;
     }
-    if ((command == NULL || strcmp(command, "") == 0)
-        && strcmp(client_info->username, "Anonymous") == 0) {
-        dprintf(CLIENT_FD, "230 User logged in, proceed.\r\n");
-        client_info->is_authenticated = true;
-        return true;
+    if (strcmp(client->username, "Anonymous") == 0
+        && password == NULL) {
+        client->state = AUTHENTICATED;
+        send_response(client->control_socket_fd,
+            230, "User logged in, proceed.");
+    } else if (strcmp(client->username, "Anonymous") == 0) {
+        send_response(client->control_socket_fd,
+            430, "Invalid username or password.");
+    } else {
+        send_response(client->control_socket_fd,
+            530, "Please login with USER and PASS.");
     }
-    dprintf(CLIENT_FD, "530 Login incorrect.\r\n");
-    return false;
+    return true;
 }

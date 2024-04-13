@@ -7,11 +7,10 @@
 
 #include "../../include/myftp.h"
 
-bool handle_quit_command(ftp_client_info *client_info, char *command)
+bool handle_quit_command(ftp_client_t *client, char *argument)
 {
-    (void)command;
-    dprintf(CLIENT_FD, "221 Goodbye.\r\n");
-    dprintf(CLIENT_SFD, "221 Service closing control connection.\r\n");
-    client_info->is_connected = false;
-    return true;
+    (void)argument;
+    send_response(client->control_socket_fd, 221, "Goodbye.");
+    client->state = DISCONNECTED;
+    return false;
 }

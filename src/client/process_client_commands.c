@@ -7,65 +7,41 @@
 
 #include "../../include/myftp.h"
 
-// handle_cdup_command,
-// handle_dele_command,
-// handle_pwd_command,
-// handle_pasv_command,
-// handle_port_command,
-// handle_help_command,
-// handle_retr_command,
-// handle_stor_command,
-// handle_list_command
-
-const char *command_names[] = {
-    "USER",
-    "PASS",
-    "CWD",
-    "CDUP",
-    "QUIT",
-    "DELE",
-    "PWD",
-    "PASV",
-    "PORT",
-    "HELP",
-    "RETR",
-    "STOR",
-    "LIST"
+command_handler_t cmd[] = {
+    {"USER", false, handle_user_command},
+    {"PASS", false, handle_pass_command},
+    {"QUIT", false, handle_quit_command},
+    {"CWD", true, handle_cwd_command},
+    {NULL, false, NULL}
 };
 
-bool commannd_is_valid(int valread, char *command, ftp_client_info *ci)
+bool check_auth(command_handler_t *handler,
+    ftp_client_t *client, char *argument)
 {
-    if (valread <= 0) {
-        perror("Failed to read from client");
+    if (handler->requires_authentication && client->state != AUTHENTICATED) {
+        send_response(client->control_socket_fd, 530,
+            "Please login with USER and PASS.");
         return false;
+    } else {
+        return handler->handler(client, argument);
     }
-    if (command == NULL) {
-        dprintf(ci->control_socket_fd, "500 Invalid command\r\n");
-        return false;
-    }
-    return true;
 }
 
-bool process_client_commands(ftp_client_info* client_info)
+bool process_client_command(ftp_client_t *client, char *input)
 {
-    char buffer[1024] = {0};
-    int valread = read(CLIENT_FD, buffer, 1024);
-    char *command = strtok(buffer, " \r\n");
-    bool (*command_handlers[4])(ftp_client_info *, char *) = {
-        handle_user_command,
-        handle_pass_command,
-        handle_quit_command,
-        handle_cwd_command
-    };
+    char *command = strtok(input, " \r\n");
+    char *argument = strtok(NULL, " \r\n");
 
-    if (!commannd_is_valid(valread, command, client_info))
-        return false;
-    for (size_t i = 0; i < sizeof(command_names) / sizeof(char *); i++) {
-        if (strcmp(command, command_names[i]) == 0) {
-            dprintf(CLIENT_FD, "200 Command okay.\r\n");
-            return command_handlers[i](client_info, strtok(NULL, "\r\n"));
-        }
+    if (command == NULL) {
+        send_response(client->control_socket_fd, 500,
+            "Syntax error, command unrecognized.");
+        return true;
     }
-    dprintf(CLIENT_FD, "500 Invalid command\r\n");
+    for (command_handler_t *handler = cmd; handler->name != NULL; handler++) {
+        if (strcasecmp(command, handler->name) == 0)
+            return check_auth(handler, client, argument);
+    }
+    send_response(client->control_socket_fd, 502,
+        "Command not implemented.");
     return true;
 }

@@ -12,15 +12,17 @@ SRC		+=	src/main.c								\
 			src/check_arguments.c					\
 			src/print_help.c 						\
 			src/my_ftp.c							\
+			src/send_response.c						\
+
 
 SERVER = 	src/server/init_server_state.c			\
+			src/server/update_fd_set.c				\
 			src/server/accept_new_connections.c		\
 			src/server/init_server_socket.c			\
 			src/server/handle_existing_connections.c\
 			src/server/close_server.c				\
 
-CLIENT = 	src/client/init_ftp_client_info.c 		\
-			src/client/process_client_commands.c 	\
+CLIENT = 	src/client/process_client_commands.c 	\
 			src/client/close_client_connection.c	\
 			src/client/handle_authentication.c		\
 			src/client/handle_cwd_command.c			\
