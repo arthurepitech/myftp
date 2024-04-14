@@ -1,4 +1,3 @@
-
 .DS_Store
 .vscode/settings.json
 bootstrap/
@@ -6,3 +5,9 @@ files/
 testfile.c
 test
 coding-style-reports.log
+myftp
+*.o
+*.a
+*.gcda
+*.gcno
+unit_tests
